@@ -1,5 +1,5 @@
 import pytest
-from src.classes import BaseProduct, Category, CategoryIterator, LawnGrass, Product, Smartphone
+from src.classes import BaseProduct, Category, CategoryIterator, LawnGrass, Product, Smartphone, Order
 
 
 @pytest.fixture
@@ -222,3 +222,31 @@ def test_mixin_prints_subclass_name(capsys):
     Smartphone("Samsung", "256GB", 180000.0, 5, 95.5, "S23", 256, "Серый")
 
     assert capsys.readouterr().out == "Smartphone('Samsung', '256GB', 180000.0, 5)\n"
+
+
+def test_order_total_price(product):
+    order = Order(product, 2)
+
+    assert order.total_price == 360000.0
+
+
+def test_order_decreases_stock(product):
+    Order(product, 2)
+
+    assert product.quantity == 3
+
+
+def test_order_str(product):
+    order = Order(product, 2)
+
+    assert str(order) == "Заказ: Samsung Galaxy, 2 шт., итого 360000.0 руб."
+
+
+def test_order_too_many(product):
+    with pytest.raises(ValueError):
+        Order(product, 100)
+
+
+def test_order_non_positive(product):
+    with pytest.raises(ValueError):
+        Order(product, 0)

@@ -23,6 +23,14 @@ class BaseProduct(ABC):
         pass
 
 
+class BaseEntity(ABC):
+    """Шаблон для заказа и категории."""
+
+    @abstractmethod
+    def __str__(self) -> str:
+        pass
+
+
 class ReprMixin:
     """Печатает, от какого класса и с какими параметрами создан объект."""
 
@@ -102,7 +110,7 @@ class LawnGrass(Product):
         self.color = color
 
 
-class Category:
+class Category(BaseEntity):
     """Категория товаров."""
 
     category_count = 0
@@ -157,3 +165,28 @@ class CategoryIterator:
             self.index += 1
             return product
         raise StopIteration
+
+
+class Order(BaseEntity):
+    """Заказ: один товар, количество и итоговая стоимость."""
+
+    def __init__(self, product: Product, quantity: int):
+        if quantity <= 0:
+            raise ValueError("Количество должно быть положительным")
+
+        if quantity > product.quantity:
+            raise ValueError("Недостаточно товара на складе")
+
+        self.product = product
+        self.quantity = quantity
+        self.total_price = self.product.price * self.quantity
+
+        # Уменьшаем остаток товара после оформления заказа
+        self.product.quantity -= self.quantity
+
+    def __str__(self) -> str:
+        return (
+            f"Заказ: {self.product.name}, "
+            f"{self.quantity} шт., "
+            f"итого {self.total_price} руб."
+        )
