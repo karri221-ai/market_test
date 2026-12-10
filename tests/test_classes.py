@@ -250,3 +250,31 @@ def test_order_too_many(product):
 def test_order_non_positive(product):
     with pytest.raises(ValueError):
         Order(product, 0)
+
+
+def test_product_zero_quantity():
+    with pytest.raises(ValueError, match="Товар с нулевым количеством не может быть добавлен"):
+        Product("Бракованный товар", "Описание", 1000.0, 0)
+
+
+def test_zero_quantity_mixin_silent(capsys):
+    with pytest.raises(ValueError):
+        Product("Бракованный товар", "Описание", 1000.0, 0)
+
+    assert capsys.readouterr().out == ""
+
+
+def test_middle_price():
+    category = Category(
+        "Тест",
+        "Описание",
+        [Product("A", "d", 100.0, 1), Product("B", "d", 200.0, 1)],
+    )
+
+    assert category.middle_price() == 150.0
+
+
+def test_middle_price_empty():
+    category = Category("Пусто", "Описание", [])
+
+    assert category.middle_price() == 0

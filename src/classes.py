@@ -44,6 +44,8 @@ class Product(ReprMixin, BaseProduct):
     """Товар интернет-магазина."""
 
     def __init__(self, name: str, description: str, price: float, quantity: int):
+        if quantity == 0:
+            raise ValueError("Товар с нулевым количеством не может быть добавлен")
         super().__init__(name, description, price, quantity)
         self.name = name
         self.description = description
@@ -146,6 +148,13 @@ class Category(BaseEntity):
         for product in self.__products:
             total += product.quantity
         return f"{self.name}, количество продуктов: {total} шт."
+
+    def middle_price(self) -> float:
+        try:
+            total = sum(product.price for product in self.__products)
+            return total / len(self.__products)
+        except ZeroDivisionError:
+            return 0
 
 
 class CategoryIterator:
