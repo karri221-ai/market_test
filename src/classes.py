@@ -1,6 +1,13 @@
 from abc import ABC, abstractmethod
 
 
+class ZeroQuantityError(Exception):
+    """Товар с нулевым количеством."""
+
+    def __init__(self, message: str = "Товар с нулевым количеством не может быть добавлен"):
+        super().__init__(message)
+
+
 class BaseProduct(ABC):
     """Шаблон для любого товара."""
 
@@ -129,8 +136,17 @@ class Category(BaseEntity):
     def add_product(self, product: Product) -> None:
         if not isinstance(product, Product):
             raise TypeError("Можно добавлять только товары класса Product или его наследников")
-        self.__products.append(product)
-        Category.product_count += 1
+        try:
+            if product.quantity == 0:
+                raise ZeroQuantityError()
+        except ZeroQuantityError as e:
+            print(e)
+        else:
+            self.__products.append(product)
+            Category.product_count += 1
+            print("Товар добавлен")
+        finally:
+            print("Обработка добавления товара завершена")
 
     @property
     def products(self) -> str:
@@ -180,18 +196,24 @@ class Order(BaseEntity):
     """Заказ: один товар, количество и итоговая стоимость."""
 
     def __init__(self, product: Product, quantity: int):
-        if quantity <= 0:
-            raise ValueError("Количество должно быть положительным")
-
-        if quantity > product.quantity:
-            raise ValueError("Недостаточно товара на складе")
-
-        self.product = product
-        self.quantity = quantity
-        self.total_price = self.product.price * self.quantity
-
-        # Уменьшаем остаток товара после оформления заказа
-        self.product.quantity -= self.quantity
+        try:
+            if product.quantity == 0:
+                raise ZeroQuantityError()
+            if quantity <= 0:
+                raise ValueError("Количество должно быть положительным")
+            if quantity > product.quantity:
+                raise ValueError("Недостаточно товара на складе")
+        except ZeroQuantityError as e:
+            print(e)
+            raise
+        else:
+            self.product = product
+            self.quantity = quantity
+            self.total_price = self.product.price * self.quantity
+            self.product.quantity -= self.quantity
+            print("Товар добавлен в заказ")
+        finally:
+            print("Обработка добавления товара завершена")
 
     def __str__(self) -> str:
         return (

@@ -18,3 +18,8 @@ if __name__ == '__main__':
     print(category1.middle_price())
     category_empty = Category("Пустая категория", "Категория без продуктов", [])
     print(category_empty.middle_price())
+
+    print("--- Добавление в категорию ---")
+    category1.add_product(product1)
+    product1.quantity = 0
+    category1.add_product(product1)

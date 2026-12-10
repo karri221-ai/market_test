@@ -1,5 +1,14 @@
 import pytest
-from src.classes import BaseProduct, Category, CategoryIterator, LawnGrass, Product, Smartphone, Order
+from src.classes import (
+    BaseProduct,
+    Category,
+    CategoryIterator,
+    LawnGrass,
+    Order,
+    Product,
+    Smartphone,
+    ZeroQuantityError,
+)
 
 
 @pytest.fixture
@@ -278,3 +287,46 @@ def test_middle_price_empty():
     category = Category("Пусто", "Описание", [])
 
     assert category.middle_price() == 0
+
+
+def test_add_product_zero_quantity(product, capsys):
+    category = Category("Тест", "Описание", [])
+    product.quantity = 0
+
+    category.add_product(product)
+    out = capsys.readouterr().out
+
+    assert "Товар с нулевым количеством не может быть добавлен" in out
+    assert "Обработка добавления товара завершена" in out
+    assert Category.product_count == 0
+
+
+def test_add_product_success_messages(product, capsys):
+    category = Category("Тест", "Описание", [])
+
+    category.add_product(product)
+    out = capsys.readouterr().out
+
+    assert "Товар добавлен" in out
+    assert "Обработка добавления товара завершена" in out
+    assert Category.product_count == 1
+
+
+def test_order_zero_stock(product, capsys):
+    product.quantity = 0
+
+    with pytest.raises(ZeroQuantityError):
+        Order(product, 1)
+
+    out = capsys.readouterr().out
+    assert "Товар с нулевым количеством не может быть добавлен" in out
+    assert "Обработка добавления товара завершена" in out
+
+
+def test_order_all_stock_then_again(product):
+    Order(product, 5)
+
+    with pytest.raises(ZeroQuantityError):
+        Order(product, 1)
+
+    assert product.quantity == 0
